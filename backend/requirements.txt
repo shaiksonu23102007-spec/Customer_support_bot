@@ -9,3 +9,4 @@ pypdf
 passlib[bcrypt]
 python-jose[cryptography]
 PyMuPDF
+email-validator
