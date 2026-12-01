@@ -4,7 +4,7 @@ import requests
 import re
 from streamlit_mic_recorder import speech_to_text
 
-API_URL = "http://127.0.0.1:8000"
+API_URL = "https://customer-support-bot-sub4.onrender.com"
 
 
 # ---------------- PAGE SETTINGS ----------------
