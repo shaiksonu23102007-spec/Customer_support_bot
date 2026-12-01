@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+python-multipart
+python-dotenv
+groq
+sentence-transformers
+chromadb
+pypdf
+passlib[bcrypt]
+python-jose[cryptography]
