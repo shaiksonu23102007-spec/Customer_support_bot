@@ -1,8 +1,8 @@
 
 import chromadb
-from sentence_transformers import SentenceTransformer
 from pathlib import Path
 import uuid
+from fastembed import TextEmbedding
 
 CHROMA_PATH = Path("backend/chroma_data")
 
@@ -21,22 +21,23 @@ def get_model():
     global model
 
     if model is None:
-        model = SentenceTransformer(
-            "sentence-transformers/all-MiniLM-L6-v2"
+        model = TextEmbedding(
+            model_name="sentence-transformers/all-MiniLM-L6-v2"
         )
 
     return model
+
+
+def encode_texts(texts):
+    embedding_model = get_model()
+    return [embedding.tolist() for embedding in embedding_model.embed(texts)]
 
 
 def add_chunks(chunks, filename):
     if not chunks:
         return 0
 
-    embedding_model = get_model()
-
-    embeddings = embedding_model.encode(
-        chunks
-    ).tolist()
+    embeddings = encode_texts(chunks)
 
     ids = [str(uuid.uuid4()) for _ in chunks]
 
@@ -59,25 +60,21 @@ def add_chunks(chunks, filename):
 
 
 def search_chunks(question, top_k=4, filename=None):
-    if collection.count() == 0:
+    total = collection.count()
+
+    if total == 0:
         return {}
 
-    embedding_model = get_model()
-
-    query_embedding = embedding_model.encode(
-        [question]
-    ).tolist()
+    query_embedding = encode_texts([question])
 
     search_filter = None
 
     if filename:
-        search_filter = {
-            "filename": filename
-        }
+        search_filter = {"filename": filename}
 
     results = collection.query(
         query_embeddings=query_embedding,
-        n_results=min(top_k, collection.count()),
+        n_results=min(top_k, total),
         where=search_filter
     )
 
@@ -88,9 +85,7 @@ def get_uploaded_documents():
     if collection.count() == 0:
         return []
 
-    results = collection.get(
-        include=["metadatas"]
-    )
+    results = collection.get(include=["metadatas"])
 
     filenames = set()
 
