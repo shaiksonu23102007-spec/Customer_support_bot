@@ -8,3 +8,4 @@ chromadb
 pypdf
 passlib[bcrypt]
 python-jose[cryptography]
+PyMuPDF
